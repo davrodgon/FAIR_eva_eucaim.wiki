@@ -1,66 +1,112 @@
-# FAIR EVA for EUCAIM 
+# FAIR EVA for EUCAIM
 
-FAIR EVA: Evaluator, Validator & Advisor (https://github.com/IFCA-Advanced-Computing/FAIR_eva) has been developed to check the FAIRness level of digital objects from different repositories or data portals. It requires the object identifier (preferably persistent and unique identifier) and the repository to check. It also provides a generic and agnostic way to check digital objects. FAIRness scores depend on completeness and correctness of metadata.
+**FAIR EVA: Evaluator, Validator & Advisor** ([GitHub](https://github.com/IFCA-Advanced-Computing/FAIR_eva)) has been developed to check the **FAIRness** level of digital objects from different repositories or data portals. It requires the object identifier (preferably a persistent and unique identifier) and the repository to check. It also provides a generic and agnostic way to check digital objects. FAIRness scores depend on the completeness and correctness of metadata.
 
-FAIR EVA for EUCAIM (https://bio.tools/fair_eva_4_eucaim) implements a completely customised version of FAIR EVA, trying to avoid as much as possible changes in the main code to avoid future compatibility issues. As the project advanced and EUCAIM’s metadata was updated, the plugging has been further developed and updated to the requirements, while keeping track with the original FAIR EVA updates.
+**FAIR EVA for EUCAIM** ([bio.tools](https://bio.tools/fair_eva_4_eucaim)) implements a customized version of FAIR EVA, minimizing changes to the main code to avoid future compatibility issues. As EUCAIM’s metadata evolved, the plugin was updated to meet requirements while keeping track of upstream FAIR EVA changes.
+
+---
 
 ## Goals
-The goals of this service are:
-* Evaluate the FAIRness of the EUCAIM datasets in the catalogue based on the RDA indicators.
-* Provide feedback to the Data Holders to improve the fairness of their datasets
+- **Evaluate** the FAIRness of EUCAIM datasets in the catalogue based on the RDA indicators.
+- **Provide feedback** to Data Holders to improve the FAIRness of their datasets.
+
+---
 
 ## Integration with EUCAIM
-FAIR EVA for EUCAIM implements a dedicated FAIR EVA plugin, and comes with a tailored configuration to work with EUCAIM’s catalogue.  On top of this, some minor changes have been made to the main program (FAIR EVA) in order to cater for some of EUCAIM’s particular requirements. These are being reported to FAIR EVA main developers so there is no divergence in the future. Furthermore, along the development of FAIR EVA for EUCAIM, we have kept track of the development of the main package to avoid future maintainability problems, and we have provided feedback for future versions.
+FAIR EVA for EUCAIM:
+- Implements a dedicated FAIR EVA plugin with tailored configuration for EUCAIM’s catalogue.
+- Includes minor changes to the main FAIR EVA program for EUCAIM-specific requirements (reported upstream to avoid divergence).
+- Tracks upstream development to ensure maintainability and provides feedback for future versions.
 
-This plugin implements methods for the evaluation of the RDA indicators customised for EUCAIM use. Following FAIR EVA implementation it then provides feedback for each indicator, but on top of this, it also offers a simplified evaluation stating the top EUCAIM tier the dataset reaches (see deliverable D5.6). The current version supports the currently available EUCAIM catalogue, but also has a preview support for the planned changes in EUCAIM catalogue schema. 
+The plugin:
+- Evaluates RDA indicators customized for EUCAIM.
+- Provides feedback per indicator and a simplified evaluation stating the **top EUCAIM tier** the dataset reaches (see deliverable D5.6).
+- Supports the current EUCAIM catalogue and previews planned schema changes.
 
-Part of the evaluation is performed on the RDF graphs using SHACL shapes, both with existing SHACLs for DCAT-AP and HealthDCAT-AP, and with custom ones developed inside FAIR EVA for EUCAIM to check EUCAIM’s own parts of the schema. The latter are available for both versions of the catalogue mentioned above.
+Evaluation uses **RDF graphs** and **SHACL shapes**:
+- Existing SHACLs for DCAT-AP and HealthDCAT-AP.
+- Custom SHACLs for EUCAIM schema (available for both catalogue versions).
+
+---
 
 ## Components
-FAIR EVA is a web service that can be deployed as a stand-alone application or in a docker container. But the latter is preferred. On top of this different clients are provided. The list of independently deployable components available for EUCAIM use of FAIR EVA follows:
+FAIR EVA is a web service deployable as:
+- **Standalone application** or
+- **Docker container** (preferred).
 
-* Web Service: Core FAIR EVA evaluator, modified, adapted and configured for EUCAIM use.
-* Web Client: User-friendly interface that supports queries for individual Datasets.
-* CLI Client: Supports single dataset and batch evaluation. The latter produces output files, detailed below, and checks only new datasets, or the ones with metadata modified in the EUCAIM catalogue.
+Available components for EUCAIM:
+- **Web Service**: Core FAIR EVA evaluator, adapted for EUCAIM.
+- **Web Client**: User-friendly interface for individual dataset queries.
+- **CLI Client**: Supports single dataset and batch evaluation. Batch mode outputs files and checks only new or modified datasets.
 
-For deploying these components, three Docker images are available:
-* Web service: fair_eva_service
-* Web client: fair_eva_web
-* Command line client: fair_eva_cli
+### Docker Images:
+- `fair_eva_service` – Web service
+- `fair_eva_web` – Web client
+- `fair_eva_cli` – Command-line client
 
-These images have been optimised to reduce as much as possible their sizes. 
-The command line client admits both a query for a single datasets with the dataset ID as input, and a batch mode that checks all the datasets in the catalogue.
+---
 
-## Getting started
+## Getting Started
+
 ### Configuration
-The config.ini file contains all the configuration parameters. They are distributed in different sections. To customize your FAIR evaluator deployment. In principle, there is no need for the users to adjust any of the values, as they have already been customised for EUCAIM use. 
+`config.ini` contains all configuration parameters. Users typically **do not need to modify** these values—they are pre-customized for EUCAIM.
 
-### Docker version deployment
-To deploy FAIR EVA for EUCAIM web service in a Docker container, just run the latest image:
+---
 
+### Docker Deployment
+
+#### **Run the Web Service**
+```bash
 docker run --name=FAIR_EVA -dit --network host fair_eva_service
+```
+- Exposes services on ports `9090` and `5000` by default.
+- To change ports, use:
+```bash
+-p HOST_PORT:CONTAINER_PORT
+```
 
-This will run as a service as long as it is not stopped, and will expose the services in the default ports 9090 and 5000. To change this use the usual Docker mechanism, e.g. “-p HOST_PORT:CONTAINER_PORT” .
+---
 
-In order to check the FAIRness tier and indicator details for a given dataset in EUCAIM catalog, run the CLI client in the following way (in the same host):
+#### **Check FAIRness for a Single Dataset**
+```bash
+docker run --network host fair_eva_cli -i DATASET_ID
+```
 
-docker run  --network host fair_eva_cli -i DATASET_ID 
+---
 
-This is assuming the client runs in the same host, if not the “--api-endpoint” option must be used.
+#### **Run Batch Mode**
+```bash
+docker run --network host -v OUTDIR:/FAIR_eva/faireva_out fair_eva_cli -b
+```
 
-Similarly, to run the batch mode that checks all the datasets in the catalogue we use the client image:
+**Example Output:**
+```text
+[INFO] Starting batch evaluation for EUCAIM catalogue...
+[INFO] Found 150 datasets. Checking only new or modified entries.
+[INFO] Writing results to /FAIR_eva/faireva_out/batch_results.json
+[SUMMARY]
+- Total datasets evaluated: 45
+- Tier distribution:
+    Tier 3: 10 datasets
+    Tier 2: 25 datasets
+    Tier 1: 10 datasets
+Batch completed in 12m 34s.
+```
 
-docker run –network host -v OUTDIR:/FAIR_eva/faireva_out fair_eva_cli -b 
+---
 
-When using the standalone web client we will need a different Docker image. It is run as follows:
-
+#### **Run the Web Client**
+```bash
 docker run fair_eva_web
+```
 
+Access the web interface at `http://localhost:5000`.
 
-## Limitations and future changes
-* Scope: Currently limited to EUCAIM catalogue datasets.
-* If Data Holders provide their own FDPs, any divergence with EUCAIM catalogue schema will limit the validity of the results.
-* Performance: Batch evaluation may require significant resources for large catalogues.
-* Previous results from batch execution need to be kept to avoid unnecessary checks.
-* Future Changes: Adaptation needed for major schema updates or FAIR EVA upstream changes.
+---
 
+## Limitations and Future Changes
+- **Scope**: Limited to EUCAIM catalogue datasets.
+- **Schema Divergence**: If Data Holders use their own FDPs, results may be invalid.
+- **Performance**: Batch evaluation may require significant resources for large catalogues.
+- **Caching**: Previous batch results should be kept to avoid redundant checks.
+- **Future Changes**: Adaptation needed for major schema updates or upstream FAIR EVA changes.
